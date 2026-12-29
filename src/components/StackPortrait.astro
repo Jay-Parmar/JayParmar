@@ -62,6 +62,7 @@ const rest = weavePaths(0);
   const button = portrait.querySelector<HTMLButtonElement>('[data-weave-control]')!;
   const pauseLabel = button.title;
   const motion = matchMedia('screen and (prefers-reduced-motion: no-preference)');
+  const compact = matchMedia('(max-width: 32rem)');
   let visible = false;
   let paused = false;
   let frame = 0;
@@ -71,7 +72,7 @@ const rest = weavePaths(0);
   let targetTurn = 0;
 
   function draw(angle: number) {
-    const paths = weavePaths(angle);
+    const paths = weavePaths(angle, compact.matches);
     skin.setAttribute('d', paths.skin);
     mesh.setAttribute('d', paths.mesh);
     edge.setAttribute('d', paths.selvedge);
@@ -88,7 +89,7 @@ const rest = weavePaths(0);
   function tick(now: number) {
     const elapsed = previous ? Math.min(now - previous, 100) : 0;
     previous = now;
-    phase = (phase + elapsed * 2 * Math.PI / 9000) % (2 * Math.PI);
+    phase = (phase + elapsed * 2 * Math.PI / 7000) % (2 * Math.PI);
     turn += (targetTurn - turn) * (1 - Math.exp(-elapsed / 100));
     draw(phase + turn);
     frame = requestAnimationFrame(tick);
