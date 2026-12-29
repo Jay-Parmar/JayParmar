@@ -24,6 +24,17 @@ const repeated = projects
   .filter(({ text }) => ['How it works', 'Code on GitHub'].includes(text));
 
 describe('projects', () => {
+  it('links each illustrated preview to the matching project page', () => {
+    for (const project of projects.filter((project) => project.page)) {
+      const preview = card(project.slug).match(/<a class="preview"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+      expect(preview, project.slug).toContain(`href="/JayParmar/projects/${project.slug}/"`);
+      expect(preview).toContain(`aria-label="${project.name}"`);
+      const art = `id="preview-${project.slug}"`;
+      expect(preview).toContain(art);
+      expect(page(project.slug)).toContain(art);
+    }
+  });
+
   it('list their whole stack as chips', () => {
     for (const project of projects) expect(chips(card(project.slug)), project.slug).toEqual(project.stack);
   });
