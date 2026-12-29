@@ -27,3 +27,12 @@ export const practice = [
 ];
 
 export const themeLabel = 'Dark mode';
+
+export const contactLabels = {
+  title: 'Get in touch',
+  copy: 'Copy',
+  copyEmail: 'Copy email address',
+  copied: 'Copied',
+  selected: "Couldn't copy. The address is selected instead.",
+  top: 'Back to top',
+};

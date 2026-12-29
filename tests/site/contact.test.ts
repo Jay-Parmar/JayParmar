@@ -6,6 +6,10 @@ const html = readFileSync('dist/index.html', 'utf8');
 const contact = html.slice(html.indexOf('id="contact"'), html.indexOf('<footer')).replace(/<script[\s\S]*?<\/script>/g, '');
 
 describe('contact', () => {
+  it('offers a return to the introduction at the end of the page', () => {
+    expect(contact).toMatch(/<a[^>]*href="#top"[^>]*>\s*Back to top/);
+  });
+
   it('invites people to get in touch', () => {
     expect(contact).toMatch(/<h2[^>]*id="contact-title"[^>]*>Get in touch<\/h2>/);
   });
