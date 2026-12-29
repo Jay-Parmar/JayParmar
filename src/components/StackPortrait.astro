@@ -8,17 +8,30 @@ const rest = weavePaths(0);
 <div class="portrait" role="group" aria-label={heroLabels.practice}>
   <svg viewBox="0 0 550 328" preserveAspectRatio="none" aria-hidden="true">
     <defs>
+      <linearGradient id="fabric" x1="0" y1="0" x2="0.9" y2="0.6">
+        <stop stop-color="var(--bg-raised)" />
+        <stop offset="0.42" stop-color="color-mix(in srgb, var(--accent) 21%, var(--bg))" />
+        <stop offset="0.8" stop-color="var(--bg-raised)" />
+        <stop offset="1" stop-color="color-mix(in srgb, var(--accent) 12%, var(--bg))" />
+      </linearGradient>
+      <linearGradient id="threads" x1="0" y1="0.25" x2="1" y2="0.6">
+        <stop stop-color="var(--accent)" />
+        <stop offset="0.42" stop-color="color-mix(in srgb, var(--accent) 52%, var(--text))" />
+        <stop offset="0.9" stop-color="var(--accent)" />
+      </linearGradient>
       <g id="woven-sheet">
-        {(['skin', 'mesh', 'selvedge'] as const).map((part) => (
+        {(['skin', 'mesh', 'selvedge', 'knots'] as const).map((part) => (
           <path class={part} d={rest[part]} />
         ))}
       </g>
     </defs>
+    <path class="guide" d="M10 94v132m348-112v132" />
     {[2, 1, 0].map((index) => (
       <g transform={`translate(0 ${index * 66})`}>
         <use href="#woven-sheet" class={`sheet level-${index}`} />
         <path class="leader" d="M358 114l15-9h13" />
-        <circle class="pin" cx="358" cy="114" r="2.2" />
+        <circle class="pin" cx="358" cy="114" r="3" />
+        <circle class="ring" cx="358" cy="114" r="6" />
       </g>
     ))}
   </svg>
@@ -45,6 +58,7 @@ const rest = weavePaths(0);
   const skin = portrait.querySelector('.skin')!;
   const mesh = portrait.querySelector('.mesh')!;
   const edge = portrait.querySelector('.selvedge')!;
+  const knots = portrait.querySelector('.knots')!;
   const button = portrait.querySelector<HTMLButtonElement>('[data-weave-control]')!;
   const pauseLabel = button.title;
   const motion = matchMedia('screen and (prefers-reduced-motion: no-preference)');
@@ -61,6 +75,7 @@ const rest = weavePaths(0);
     skin.setAttribute('d', paths.skin);
     mesh.setAttribute('d', paths.mesh);
     edge.setAttribute('d', paths.selvedge);
+    knots.setAttribute('d', paths.knots);
   }
 
   function readScroll() {
@@ -113,6 +128,7 @@ const rest = weavePaths(0);
 <style>
   .portrait {
     position: relative;
+    min-width: 0;
     isolation: isolate;
     align-self: center;
   }
@@ -120,20 +136,31 @@ const rest = weavePaths(0);
   .portrait::before {
     content: '';
     position: absolute;
-    inset: 0 22% 0 -10%;
+    inset: -17% 14% -17% -12%;
     z-index: -1;
-    background: radial-gradient(ellipse, var(--glow), transparent 68%);
+    background:
+      radial-gradient(var(--border-2) 0.8px, transparent 1px) center / 18px 18px,
+      radial-gradient(ellipse, var(--glow), transparent 68%);
+    mask-image: radial-gradient(ellipse, black 15%, transparent 70%);
+    pointer-events: none;
   }
 
   .portrait > svg { width: 100%; height: auto; overflow: visible; }
-  .skin { fill: var(--bg-raised); stroke: currentColor; stroke-width: 1; }
-  .mesh { fill: none; stroke: currentColor; stroke-width: 0.68; opacity: 0.75; }
-  .selvedge { fill: none; stroke: currentColor; stroke-width: 1.4; }
-  .level-0 { color: var(--accent); }
-  .level-1 { color: color-mix(in srgb, var(--accent) 50%, var(--muted)); }
-  .level-2 { color: var(--muted); }
+  .skin { fill: var(--fabric, var(--bg-raised)); stroke: currentColor; stroke-width: 0.95; }
+  .mesh { fill: none; stroke: var(--thread, currentColor); stroke-width: 0.65; opacity: 0.8; }
+  .selvedge { fill: none; stroke: var(--thread, currentColor); stroke-width: 1.6; }
+  .knots { stroke: currentColor; stroke-linecap: round; stroke-width: 2.2; }
+  .level-2 { color: color-mix(in srgb, var(--muted) 70%, var(--bg)); }
+  .level-1 { color: color-mix(in srgb, var(--accent) 58%, var(--muted)); }
+  .level-0 {
+    --thread: url(#threads);
+    --fabric: url(#fabric);
+    color: var(--accent);
+  }
+  .guide { stroke: var(--muted); opacity: 0.65; stroke-dasharray: 2 4; }
   .leader { fill: none; stroke: var(--muted); stroke-width: 0.8; }
-  .pin { fill: var(--accent); }
+  .pin { fill: var(--accent); stroke: var(--bg); }
+  .ring { fill: none; stroke: var(--accent); opacity: 0.5; }
 
   a {
     position: absolute;
@@ -149,8 +176,13 @@ const rest = weavePaths(0);
   }
 
   a:hover strong, a:focus-visible strong { color: var(--accent); }
-  .portrait:has(a:nth-of-type(2):is(:hover, :focus-visible)) .level-1,
-  .portrait:has(a:nth-of-type(3):is(:hover, :focus-visible)) .level-2 { color: var(--accent); }
+  .portrait:has(a:nth-of-type(1):is(:hover, :focus-visible)) .sheet:not(.level-0),
+  .portrait:has(a:nth-of-type(2):is(:hover, :focus-visible)) .sheet:not(.level-1),
+  .portrait:has(a:nth-of-type(3):is(:hover, :focus-visible)) .sheet:not(.level-2) { opacity: 0.35; }
+  .portrait:has(a:is(:hover, :focus-visible)) .sheet { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet { transition: opacity 0.32s var(--ease), color 0.32s; }
+  }
   a span {
     margin-top: 0.25rem;
     color: var(--muted);
@@ -158,14 +190,14 @@ const rest = weavePaths(0);
     font-size: clamp(0.72rem, 0.92vw, 0.84rem);
   }
 
-  @media (max-width: 32rem) {
-    .portrait > svg { width: 88%; height: 16.5rem; }
+  @media (max-width: 32rem), (min-width: 52rem) and (max-width: 62rem) {
+    .portrait > svg { width: 88%; height: 15.75rem; }
     a { left: 63%; font-size: 0.85rem; }
     a span { font-size: 0.7rem; white-space: nowrap; }
   }
 
   @media (max-width: 22rem) {
-    .portrait > svg { width: 76%; height: 18.5rem; }
+    .portrait > svg { width: 76%; height: 16.5rem; }
     a { left: 54.5%; }
   }
 

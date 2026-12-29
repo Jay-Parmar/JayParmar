@@ -78,6 +78,8 @@ const current = roles.find((role) => role.end === 'Present');
     gap: 2rem;
   }
 
+  .text { container-type: inline-size; }
+
   .meta, .location {
     display: flex;
     align-items: center;
@@ -118,10 +120,11 @@ const current = roles.find((role) => role.end === 'Present');
 
   h1 {
     margin: 0.65rem 0 0 -0.045em;
-    font-size: clamp(3rem, 15.8vw, 6.625rem);
+    font-size: min(20cqi, 6.625rem);
     font-weight: 540;
     line-height: 1;
-    letter-spacing: -0.065em;
+    letter-spacing: -0.055em;
+    word-spacing: 0.025em;
   }
 
   .role {
@@ -168,23 +171,23 @@ const current = roles.find((role) => role.end === 'Present');
   .profiles svg { width: 1.3rem; height: 1.3rem; fill: currentColor; stroke: none; }
   .profiles a:is(:hover, :focus-visible) { color: var(--accent); }
 
-  @media (max-width: 30rem), (min-width: 52rem) and (max-width: 63rem) {
+  @container (max-width: 26rem) {
     .actions { column-gap: 0.375rem; }
     .actions .button { padding-inline: 0.65rem; }
     .profiles::before { display: none; }
   }
 
-  @media (max-width: 24rem), (min-width: 52rem) and (max-width: 55rem) {
+  @container (max-width: 21.5rem) {
     .meta, .location { font-size: var(--step--2); }
     .meta { column-gap: 0.6rem; }
     .current::before { margin-right: 0.3rem; }
+    .actions .primary { padding-inline: 0.5rem; }
     .email span { display: none; }
     .actions .email { min-width: 2.75rem; }
   }
 
   @media (min-width: 52rem) {
     .grid { grid-template-columns: minmax(0, 0.89fr) minmax(0, 1.11fr); gap: clamp(2rem, 3vw, 3rem); }
-    h1 { font-size: min(7.45vw, 6.625rem); }
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
