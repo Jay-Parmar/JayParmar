@@ -12,7 +12,9 @@ export const profile = {
 export const heroLabels = {
   projects: 'View projects',
   email: 'Email me',
-  current: 'Current role',
+  current: 'Currently at',
+  github: 'GitHub',
+  linkedin: 'LinkedIn',
   practice: 'My full stack practice',
   pauseWeave: 'Pause weave animation',
   resumeWeave: 'Resume weave animation',
