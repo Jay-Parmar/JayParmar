@@ -20,8 +20,8 @@ describe('results', () => {
     const rows = section.split('<li class="result"').slice(1);
     const accuracy = rows.find((row) => row.includes('Vehicle classification accuracy'));
     expect(accuracy).toBeDefined();
-    expect(accuracy).not.toContain('data-from');
-    expect(rows.filter((row) => row.includes('data-from'))).toHaveLength(3);
+    expect(accuracy).not.toContain('data-change');
+    expect(rows.filter((row) => row.includes('data-change'))).toHaveLength(3);
   });
 
   it('shows each summary as a pill', () => {
@@ -30,7 +30,12 @@ describe('results', () => {
 
   it('ships every final figure and no pending state, so it reads without a script', () => {
     expect(section).not.toContain('is-pending');
-    for (const result of results) expect(section).toContain(result.afterText);
+    for (const result of results) {
+      const row = section.split('<li class="result"').find((part) => part.includes(result.label)) ?? '';
+      const ratio = result.after / Math.max(result.before, result.after);
+      expect(row).toContain(result.afterText);
+      expect(row).toContain(`class="bar after" style="--w: ${ratio}"`);
+    }
   });
 
   it('links each measurement to one entry in the work history', () => {

@@ -9,12 +9,8 @@ import { results } from '../data/results';
       {
         results.map((result) => {
           const top = Math.max(result.before, result.after);
-          const moves = result.kind === 'change';
           return (
-            <li
-              class="result"
-              data-from={moves ? result.before / top : undefined}
-            >
+            <li class="result" data-change={result.kind === 'change' || undefined}>
               <div class="stat">
                 <span class="number" aria-hidden="true">
                   {result.afterText
@@ -47,57 +43,6 @@ import { results } from '../data/results';
   </div>
 </section>
 
-<script>
-  const cells = [...document.querySelectorAll<HTMLElement>('.result[data-from]')];
-  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-
-  if (cells.length && motion.matches) {
-    const after = (cell: HTMLElement) => cell.querySelector<HTMLElement>('.after')!;
-    const parts = (cell: HTMLElement) => [...cell.querySelectorAll<HTMLElement>('.stat, .bars')];
-    const widths = new Map(cells.map((cell) => [cell, after(cell).style.getPropertyValue('--w')]));
-    const timers = new Map<HTMLElement, number>();
-
-    const finish = (cell: HTMLElement) => {
-      clearTimeout(timers.get(cell));
-      for (const part of parts(cell)) observer.unobserve(part);
-      cell.classList.remove('is-pending', 'is-moving');
-      after(cell).style.setProperty('--w', widths.get(cell)!);
-    };
-
-    const run = (cell: HTMLElement) => {
-      for (const part of parts(cell)) observer.unobserve(part);
-      void cell.offsetWidth;
-      cell.classList.add('is-moving');
-      after(cell).style.setProperty('--w', widths.get(cell)!);
-      timers.set(cell, window.setTimeout(() => finish(cell), 1400));
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const cell = entry.target.closest<HTMLElement>('.result')!;
-          if (entry.isIntersecting && !timers.has(cell) && cell.classList.contains('is-pending')) run(cell);
-        }
-      },
-      { threshold: 1, rootMargin: '0px 0px -15% 0px' },
-    );
-
-    for (const cell of cells) {
-      cell.classList.add('is-pending');
-      after(cell).style.setProperty('--w', cell.dataset.from ?? '1');
-      for (const part of parts(cell)) observer.observe(part);
-    }
-
-    const finishAll = () => {
-      observer.disconnect();
-      cells.forEach(finish);
-    };
-
-    motion.addEventListener('change', finishAll, { once: true });
-    addEventListener('beforeprint', finishAll);
-  }
-</script>
-
 <style>
   .section {
     padding-block: 1.25rem clamp(4rem, 7vw, 7rem);
@@ -116,7 +61,7 @@ import { results } from '../data/results';
     .result:nth-child(even) { padding-right: 0; border-left: 1px solid var(--border-2); }
   }
 
-  @media (min-width: 70rem) {
+  @media (min-width: 74rem) {
     .cells {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -260,21 +205,21 @@ import { results } from '../data/results';
     .context { margin-top: 1rem; }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .is-moving .after::after {
-      transition: width 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-change] .after::after {
+        background-image: linear-gradient(105deg, transparent 40%, var(--text), transparent 60%);
+        background-size: 300% 100%;
+        animation: result-sheen linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
     }
+  }
 
-    .delta {
-      transition:
-        opacity 0.5s var(--ease),
-        transform 0.5s var(--ease);
-    }
-
-    .is-pending .delta {
-      opacity: 0;
-      transform: translateX(-0.375rem);
-    }
+  @keyframes result-sheen {
+    from { background-position: 100% 0; }
+    to { background-position: 0 0; }
   }
 
   @media (forced-colors: active) {
