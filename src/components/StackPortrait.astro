@@ -79,7 +79,7 @@ const rest = weavePaths(0);
   }
 
   function readScroll() {
-    if (!visible || !motion.matches) return;
+    if (!portrait.hasAttribute('data-running')) return;
     const rect = hero.getBoundingClientRect();
     const exit = Math.max(0, Math.min(1, -rect.top / (rect.height * 0.65)));
     targetTurn = exit * Math.PI / 2;
@@ -97,12 +97,14 @@ const rest = weavePaths(0);
   function sync() {
     cancelAnimationFrame(frame);
     previous = 0;
+    const running = motion.matches && visible && !paused && !document.hidden;
+    portrait.toggleAttribute('data-running', running);
     button.hidden = !motion.matches;
     if (!motion.matches) {
       phase = 0;
       turn = 0;
       draw(0);
-    } else if (visible && !paused && !document.hidden) {
+    } else if (running) {
       readScroll();
       frame = requestAnimationFrame(tick);
     }
@@ -180,7 +182,8 @@ const rest = weavePaths(0);
   .portrait:has(a:nth-of-type(2):is(:hover, :focus-visible)) .sheet:not(.level-1),
   .portrait:has(a:nth-of-type(3):is(:hover, :focus-visible)) .sheet:not(.level-2) { opacity: 0.35; }
   .portrait:has(a:is(:hover, :focus-visible)) .sheet { color: var(--accent); }
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .portrait[data-running] > svg { will-change: transform; }
     .sheet { transition: opacity 0.32s var(--ease), color 0.32s; }
   }
   a span {
