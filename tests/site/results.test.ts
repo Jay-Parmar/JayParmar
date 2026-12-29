@@ -4,7 +4,7 @@ import { results } from '../../src/data/results';
 
 const html = readFileSync('dist/index.html', 'utf8');
 const section = html
-  .slice(html.indexOf('id="results"'), html.indexOf('id="projects"'))
+  .slice(html.indexOf('id="results"'), html.indexOf('id="architecture"'))
   .replace(/<script[\s\S]*?<\/script>/g, '');
 
 describe('results', () => {

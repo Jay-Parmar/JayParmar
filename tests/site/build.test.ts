@@ -122,7 +122,9 @@ describe('section nav', () => {
     const nav = html.match(/<nav[^>]*aria-label="Sections"[^>]*>([\s\S]*?)<\/nav>/);
     expect(nav).not.toBeNull();
     const targets = [...nav![1].matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
-    expect(targets).toEqual(['architecture', 'results', 'projects', 'experience', 'skills', 'contact']);
+    expect(targets).toEqual(['results', 'architecture', 'projects', 'experience', 'skills', 'contact']);
+    const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
+    expect(sections).toEqual(['top', ...targets]);
   });
 });
 
