@@ -27,7 +27,13 @@ describe('content data', () => {
 
   it('links code only to the public GitHub account', () => {
     const links = projects.flatMap((project) => (project.code ? [project.code] : []));
-    expect(links.filter((url) => !/^https:\/\/github\.com\/Jay-Parmar\/[\w.-]+$/.test(url))).toEqual([]);
+    const source = /^https:\/\/github\.com\/Jay-Parmar\/[\w.-]+(?:\/tree\/[a-f0-9]{40})?$/;
+    for (const link of links) expect(link).toMatch(source);
+  });
+
+  it('links PocketDisco to the mobile app and API revision', () => {
+    const app = projects.find((project) => project.slug === 'pocketdisco');
+    expect(app?.code).toMatch(/^https:\/\/github\.com\/Jay-Parmar\/PocketDisco\/tree\/[a-f0-9]{40}$/);
   });
 
   it('writes a page only for projects with public code', () => {

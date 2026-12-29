@@ -12,6 +12,7 @@ export const projectSections = {
 };
 
 export const contentsLabel = 'On this page';
+export const publicCodeLabel = 'Public code';
 
 export interface Project {
   slug: string;
@@ -67,70 +68,69 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: 'hold-my-files',
-    name: 'Hold My Files',
-    tagline: 'Turns an Android phone into a temporary, read-only file server for people on the same Wi-Fi or hotspot.',
+    slug: 'pin-and-frame',
+    name: 'Pin & Frame',
+    tagline: 'Explore a trip on a map and open any stop to see the photos and videos you took there.',
     year: '2026',
-    stack: ['Kotlin', 'Ktor', 'Coroutines', 'Jetpack Compose', 'JUnit', 'Espresso'],
-    facts: ['146 tests', 'No cloud, no internet', 'Guests need only a browser'],
-    code: 'https://github.com/Jay-Parmar/HoldMyFiles',
+    stack: ['React', 'TypeScript', 'MapLibre', 'Django REST Framework', 'PostgreSQL'],
+    facts: ['3 import sources', 'Duplicate files appear once', 'Search by place, trip or caption'],
+    code: 'https://github.com/Jay-Parmar/Pin-and-Frame',
     page: {
       steps: [
         {
-          id: 'share',
-          name: 'Choose folders',
-          text: "The owner picks folders with Android's folder picker, starts sharing and gives guests a local address and a PIN.",
+          id: 'import',
+          name: 'Bring the photos together',
+          text: 'Import files from a phone, Google Takeout or an Instagram export. If the same file turns up under different names, you only review it once.',
         },
         {
-          id: 'browse',
-          name: 'Browse and download',
-          text: 'Guests enter the PIN in a browser. They can download files from the selected folders with read-only access.',
+          id: 'review',
+          name: 'Match photos to stops',
+          text: 'The journal checks dates and GPS coordinates against the trip. If two stops fit, it leaves the choice to you. Review the suggestions and approve a batch together.',
         },
         {
-          id: 'stop',
-          name: 'Stop sharing',
-          text: 'Stopping the server closes the listener and ends every guest session at once.',
+          id: 'explore',
+          name: 'Retrace the trip',
+          text: 'Follow the stops in order on the map or jump to a place with a caption search. Open its gallery to edit captions, save favorites and play clips.',
         },
       ],
       how: [
-        "An embedded Ktor server runs in a foreground service, so sharing keeps going when the app's screen is closed.",
-        'A PIN buys a short-lived random session cookie, and PIN attempts are rate limited by address.',
-        'Guests only ever see random, short-lived handles bound to one server run, never file paths.',
-        'Files stream through the Storage Access Framework, from the folders the owner picked and nothing else.',
-        '146 unit and instrumentation tests, and a security test plan with automated attack cases.',
+        'I used a unique file hash in PostgreSQL so repeated imports can reuse an existing photo even if the filename changes.',
+        'Django checks the version of every photo and the destination stop in one transaction. If another tab changed either, the whole batch stays untouched.',
+        'I split routes at the international date line so a short hop across the Pacific never draws a line across the rest of the world.',
       ],
     },
   },
   {
-    slug: 'foodhub-sniffer',
-    name: 'FoodHub Sniffer',
-    tagline: "Puts a cafe's Zomato and Swiggy orders on one board, with an alarm that keeps ringing until someone sees a new order.",
+    slug: 'pocketdisco',
+    name: 'PocketDisco',
+    tagline: 'Join a private listening room, chat with friends and catch up on missed messages when you reconnect.',
     year: '2026',
-    stack: ['Kotlin', 'Android', 'JUnit', 'GitHub Actions'],
-    facts: ['Both apps on one board', '36 tests', 'CI on every push'],
-    code: 'https://github.com/Jay-Parmar/FoodHub',
+    where: 'Android alpha',
+    stack: ['React Native', 'TypeScript', 'FastAPI', 'WebSockets', 'PostgreSQL', 'Redis'],
+    facts: ['25 people per room', '50 recent messages on reconnect', 'Automatic host handoff'],
+    code: 'https://github.com/Jay-Parmar/PocketDisco/tree/87dd4f3b23acb92808b66ac250e6245cf946302a',
     page: {
       steps: [
         {
-          id: 'capture',
-          name: 'Read notifications',
-          text: 'The Zomato and Swiggy order APIs are restricted to partners. The app reads the notifications their partner apps already post on the cafe phone and can export the captured fields for inspection.',
+          id: 'join',
+          name: 'Invite friends',
+          text: 'Create a private room and share its invite code. Everyone can see who has joined, who is connected and who is ready.',
         },
         {
-          id: 'board',
-          name: 'Combine orders',
-          text: "Shows orders from both apps on one board, with a card for each order's status and amount and a count of today's orders.",
+          id: 'listen',
+          name: 'Chat and preview audio',
+          text: 'Send messages in the room and try the demo track. Each listener controls playback on their own phone in this alpha.',
         },
         {
-          id: 'alert',
-          name: 'Alert the counter',
-          text: 'Each new order triggers one audible alarm. It rings until someone stops it or two minutes pass.',
+          id: 'recover',
+          name: 'Pick up after a disconnect',
+          text: 'Return to the app to see the current members and recent chat. If the host leaves the room, the person who joined next takes over.',
         },
       ],
       how: [
-        'A notification listener service saves notifications from the apps you pick to a JSON Lines store.',
-        'A pure Kotlin parser turns captures into orders, and the board and alarm rules are unit tested.',
-        'GitHub Actions runs the tests and lint and builds a debug APK on every push.',
+        'FastAPI saves each message in PostgreSQL before Redis broadcasts the update. A unique command ID keeps a retry from posting the same message twice.',
+        'I gave each room update a revision number. After a WebSocket reconnect, the app can fetch the latest room state and ignore older updates that arrive late.',
+        'I tested recovery with an Android phone and an emulator. The app caught up on chat sent while it was in the background and restored the host after Android stopped the app.',
       ],
     },
   },

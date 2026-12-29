@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { projects } from '../../src/data/projects';
 
-const html = readFileSync('dist/index.html', 'utf8');
+const html = readFileSync('dist/index.html', 'utf8').replaceAll('&amp;', '&');
 const card = (slug: string) => {
   const start = html.indexOf(`id="project-${slug}"`);
   return html.slice(start, html.indexOf('</article>', start));
@@ -29,6 +29,7 @@ describe('projects', () => {
       const preview = card(project.slug).match(/<a class="preview"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
       expect(preview, project.slug).toContain(`href="/JayParmar/projects/${project.slug}/"`);
       expect(preview).toContain(`aria-label="${project.name}"`);
+      expect(preview.split('</defs>')[1], project.slug).toContain('<path');
       const art = `id="preview-${project.slug}"`;
       expect(preview).toContain(art);
       expect(page(project.slug)).toContain(art);
@@ -47,15 +48,15 @@ describe('projects', () => {
 
   it('pull out the number that leads each fact', () => {
     expect(nums(card('hirejutsu'))).toEqual(['629', '15', '2,000+']);
-    expect(nums(card('hold-my-files'))).toEqual(['146']);
-    expect(nums(card('foodhub-sniffer'))).toEqual(['36']);
+    expect(nums(card('pin-and-frame'))).toEqual(['3']);
+    expect(nums(card('pocketdisco'))).toEqual(['25', '50']);
     expect(nums(card('ens-meeting-bridge'))).toEqual([]);
   });
 
   it('pull out the number that leads each fact on their own pages', () => {
     expect(nums(page('hirejutsu'))).toEqual(['629', '15', '2,000+']);
-    expect(nums(page('hold-my-files'))).toEqual(['146']);
-    expect(nums(page('foodhub-sniffer'))).toEqual(['36']);
+    expect(nums(page('pin-and-frame'))).toEqual(['3']);
+    expect(nums(page('pocketdisco'))).toEqual(['25', '50']);
   });
 
   it('offer the code before the stats on their pages', () => {
@@ -73,11 +74,14 @@ describe('projects', () => {
     }
   });
 
-  it('mark the projects with public code as open source', () => {
-    const open = ['hirejutsu', 'hold-my-files', 'foodhub-sniffer'];
-    const marked = projects.filter((project) => card(project.slug).includes('>Open source<'));
-    expect(marked.map((project) => project.slug)).toEqual(open);
-    for (const slug of open) expect(page(slug), slug).toContain('>Open source<');
+  it('mark projects with a public repository and link to their code', () => {
+    for (const project of projects) {
+      expect(card(project.slug).includes('>Public code<'), project.slug).toBe(Boolean(project.code));
+      if (project.code) {
+        expect(card(project.slug)).toContain(`href="${project.code}"`);
+        expect(page(project.slug)).toContain('>Public code<');
+      }
+    }
   });
 
   it('give every How it works and Code on GitHub link a name of its own', () => {
