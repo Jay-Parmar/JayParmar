@@ -21,10 +21,17 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
               <h3>{role.title}</h3>
               <p class="company">{role.company}</p>
               <p class="place">{role.place}</p>
+              {role.groups.length > 1 && (
+                <nav aria-label={role.company}>
+                  {role.groups.map((group) => (
+                    <a href={`#${role.id}-${group.area}`}>{names.get(group.area)}</a>
+                  ))}
+                </nav>
+              )}
             </div>
             <div class="details">
               {role.groups.map((group) => (
-                <div class="group">
+                <div class="group" id={`${role.id}-${group.area}`} tabindex="-1">
                   <h4>{names.get(group.area)}</h4>
                   <ul role="list">
                     {group.points.map(({ text, result }) => (
@@ -44,8 +51,14 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
           <span class="node" aria-hidden="true" />
           <p class="period">{period(education.start, education.end)}</p>
           <h3>{education.degree}</h3>
-          <p class="company">{education.school}</p>
-          <p class="place">{education.place}</p>
+        </div>
+        <div class="details">
+          <div class="group">
+            <h4>Education</h4>
+            <ul role="list">
+              <li>{education.school}, {education.place}</li>
+            </ul>
+          </div>
         </div>
       </li>
     </ol>
@@ -55,12 +68,25 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
 <script>
   const timeline = document.querySelector<HTMLElement>('#experience .timeline');
 
-  if (timeline && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  if (timeline) {
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const entries = [...timeline.querySelectorAll<HTMLElement>('.entry')];
+    const links = [...timeline.querySelectorAll<HTMLAnchorElement>('nav a')];
+    const groups = links.map((link) => document.getElementById(link.hash.slice(1))!);
+    let active = -1;
     let queued = false;
 
     const update = () => {
       queued = false;
+      const readingLine = Math.min(180, Math.max(100, innerHeight / 4));
+      const current = Math.max(0, groups.findLastIndex((group) => group.getBoundingClientRect().top <= readingLine));
+      if (current !== active) {
+        links[active]?.removeAttribute('aria-current');
+        links[current]?.setAttribute('aria-current', 'location');
+        active = current;
+      }
+
+      if (!motion.matches) return;
       const mark = innerHeight * 0.6;
       for (const entry of entries) {
         const node = entry.querySelector<HTMLElement>('.node')!;
@@ -78,6 +104,7 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
     };
 
     timeline.classList.add('is-filling');
+    motion.addEventListener('change', request);
     addEventListener('scroll', request, { passive: true });
     addEventListener('resize', request);
     update();
@@ -86,10 +113,10 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
 
 <style>
   .timeline {
-    --pad: clamp(1.5rem, 0.75rem + 2.5vw, 2.5rem);
+    --pad: clamp(1.25rem, 3vw, 2.5rem);
     --node: 11px;
     --at: 0.625rem;
-    margin-top: 3rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
   }
 
   .entry {
@@ -136,7 +163,7 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
   }
 
   .period {
-    color: var(--muted);
+    color: var(--accent);
     font-size: var(--step--1);
     font-weight: 500;
     line-height: 1.25rem;
@@ -145,15 +172,18 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
 
   h3 {
     margin-top: 0.5rem;
-    font-size: var(--step-2);
-    line-height: 1.25;
+    font-size: clamp(1.375rem, 2.15vw, 1.875rem);
+    font-weight: 550;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
   }
 
   .company {
     margin-top: 0.5rem;
     color: var(--text-2);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.45;
+    text-wrap: balance;
   }
 
   .place {
@@ -162,24 +192,76 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
     font-size: var(--step--1);
   }
 
-  .details {
+  nav {
     display: grid;
-    gap: 2.25rem;
-    max-width: var(--measure);
-    margin-top: 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.25rem;
+    border-block: 1px solid var(--border);
   }
 
-  @media (min-width: 64rem) {
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--text-2);
+    text-decoration: none;
+  }
+
+  nav a::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    flex: none;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: translateY(-0.1rem) rotate(45deg);
+  }
+
+  nav a:is(:hover, :focus-visible, [aria-current]) {
+    color: var(--accent);
+  }
+
+  @media (min-width: 40rem) {
+    nav {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+    }
+  }
+
+  .details {
+    display: grid;
+    gap: clamp(2rem, 3vw, 3rem);
+    max-width: var(--measure);
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 54rem) {
     .entry {
       display: grid;
-      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
-      column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+      grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+      column-gap: 6%;
       align-items: start;
     }
 
-    .meta {
-      position: sticky;
-      top: 6rem;
+    nav {
+      grid-template-columns: auto;
+      justify-content: start;
+      border: 0;
+    }
+
+    nav a::before {
+      width: 0.75rem;
+      height: 1px;
+      border: 0;
+      background: currentColor;
+      transform: none;
+    }
+
+    nav a[aria-current]::before {
+      width: 1.75rem;
     }
 
     .details {
@@ -187,15 +269,21 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
     }
   }
 
+  @media screen and (min-width: 54rem) and (min-height: 34rem) {
+    .meta {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
   h4 {
     display: flex;
     align-items: center;
     gap: 0.875rem;
-    color: var(--muted);
-    font-size: var(--step--1);
-    font-weight: 500;
-    line-height: 1.25rem;
-    letter-spacing: 0;
+    color: var(--text);
+    font-size: var(--step-1);
+    font-weight: 550;
+    line-height: 1.25;
   }
 
   h4::after {
@@ -207,14 +295,15 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
 
   .group ul {
     display: grid;
-    gap: 0.875rem;
+    gap: 1rem;
     margin-top: 1rem;
   }
 
   .group li {
     position: relative;
-    padding-left: 1.125rem;
-    line-height: 1.65;
+    padding-left: 1rem;
+    font-size: clamp(1rem, 0.9rem + 0.2vw, var(--step-0));
+    line-height: 1.6;
   }
 
   .group li strong {
@@ -224,8 +313,8 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
   .group li::before {
     content: '';
     position: absolute;
-    top: calc(0.825em - 2px);
-    left: 0.125rem;
+    top: calc(0.8em - 2px);
+    left: 0;
     width: 4px;
     height: 4px;
     border-radius: 50%;
@@ -233,8 +322,8 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
   }
 
   .group li:target {
-    outline: 1px solid var(--border-2);
-    outline-offset: 0.4rem;
+    background: var(--glow);
+    box-shadow: 0 0 0 0.5rem var(--glow);
     border-radius: 0.25rem;
     color: var(--text);
   }
@@ -244,6 +333,10 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
+    nav a::before {
+      transition: width 0.24s var(--ease);
+    }
+
     .is-filling .fill {
       display: block;
     }
@@ -263,9 +356,8 @@ const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
   }
 
   @media print {
-    .meta {
-      position: relative;
-      top: 0;
+    nav {
+      display: none;
     }
 
     .group {

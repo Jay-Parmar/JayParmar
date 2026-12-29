@@ -1,0 +1,190 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const paper = `url(#paper-${slug})`;
+const glass = `url(#glass-${slug})`;
+---
+
+<svg id={`preview-${slug}`} viewBox="0 0 420 222" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id={`paper-${slug}`} x1="0" y1="0" x2="0.85" y2="1">
+      <stop stop-color="var(--face)" />
+      <stop offset="1" stop-color="var(--surface)" />
+    </linearGradient>
+    <linearGradient id={`glass-${slug}`} x1="0" y1="0" x2="0.75" y2="1">
+      <stop stop-color="var(--steel)" />
+      <stop offset="1" stop-color="var(--ink)" />
+    </linearGradient>
+    <pattern id={`grid-${slug}`} width="36" height="18" patternUnits="userSpaceOnUse">
+      <path d="m0 9 18-9 18 9-18 9Z" stroke="var(--muted)" stroke-width="0.5" opacity="0.42" />
+      <circle cy="9" r="1" fill="var(--muted)" />
+    </pattern>
+  </defs>
+  <rect class="lattice" width="420" height="222" fill={`url(#grid-${slug})`} />
+  {slug === 'hirejutsu' && (
+    <>
+      <g class="trace">
+        <path d="m91 63 29 13v16l42 19M72 116l55 25 37-18M96 174l57-27" />
+        <path class="signal" d="m91 63 29 13v16l42 19M72 116l55 25 37-18M96 174l57-27" />
+      </g>
+      {[[63, 37], [42, 91], [67, 145]].map(([x, y]) => (
+        <g transform={`translate(${x} ${y}) skewY(18)`}>
+          <rect y="3" width="45" height="33" rx="5" class="edge" />
+          <rect width="45" height="33" rx="5" fill={paper} />
+          <path d="M0 9h45" />
+          <path class="dots" d="M6 5h.1m4 0h.1m4 0h.1" />
+          <path class="type" d="M7 16h29M7 22h18" />
+        </g>
+      ))}
+      <g transform="translate(146 76) skewY(-14)">
+        {[-16, -8, 0].map((x) => (
+          <rect x={x} y={x} width="181" height="131" rx="10" fill={paper} />
+        ))}
+        <rect width="181" height="131" rx="10" class="rim" />
+        <path d="M0 21h181" />
+        <path class="dots" d="M11 11h.1m6 0h.1m6 0h.1" />
+        <path d="M152 11h16" class="type" />
+        {[0, 1, 2].map((i) => (
+          <g transform={`translate(11 ${31 + i * 31})`}>
+            <g class:list={[{ 'blue lift': i === 0 }]}>
+              {i === 0 && <rect x="-4" y="-5" width="167" height="30" rx="6" fill={glass} />}
+              <rect width="20" height="20" rx="5" fill={paper} />
+              <path d="M5 8h10v7H5zM8 8V6h4v2M5 11l5 1 5-1" />
+              <path class="name" d={`M30 6h${[66, 53, 72][i]}`} />
+              <path class="type" d={`M30 15h${[44, 64, 46][i]}`} />
+              <path class="meter" d={`M117 11h${[35, 26, 19][i]}`} />
+            </g>
+          </g>
+        ))}
+        <g transform="translate(180 95)" class="blue">
+          <circle cy="3" r="24" class="edge" />
+          <circle r="24" fill={glass} />
+          <path d="m-10 0 7 7L11-7" stroke-width="3" />
+        </g>
+      </g>
+    </>
+  )}
+  {slug === 'hold-my-files' && (
+    <>
+      <g class="trace">
+        <path d="m130 164 52 23 76-35" />
+        <path class="signal" d="m130 164 52 23 76-35" />
+      </g>
+      <g transform="translate(69 24) skewY(17)">
+        <rect x="-5" y="3" width="89" height="149" rx="14" class="edge" />
+        <rect width="89" height="149" rx="14" fill={paper} />
+        <rect x="5" y="5" width="79" height="139" rx="11" class="screen" />
+        <path d="M37 12h15M35 137h19" class="type" />
+        <g class="blue" transform="translate(45 42)" stroke-width="2.5">
+          <path d="M-16-8q16-14 32 0M-10-2q10-9 20 0M-4 4q4-4 8 0M0 10h.1" />
+        </g>
+        <g transform="translate(15 70)">
+          <path d="M0 42V3q0-3 3-3h16l6 6h30q4 0 4 4v18l-5 14Z" fill={glass} class="blue" />
+          <g class="lift">
+            <path d="M7 39V10h44v29Z" fill={paper} />
+            <path d="M12 40V15h44v25Z" class="rim" fill={paper} />
+          </g>
+          <path d="M2 45q-2 0-2-2l5-20q1-3 4-3h51q3 0 2 3l-5 20q-1 2-3 2Z" fill={glass} class="blue" />
+        </g>
+      </g>
+      <g transform="translate(195 79) skewY(-16)">
+        <rect x="4" y="4" width="159" height="118" rx="9" class="edge" />
+        <rect width="159" height="118" rx="9" fill={paper} />
+        <path d="M0 21h159" />
+        <path class="dots" d="M11 11h.1m6 0h.1m6 0h.1" />
+        <rect x="41" y="7" width="105" height="8" rx="4" class="screen" />
+        {[0, 1, 2].map((i) => (
+          <g transform={`translate(14 ${32 + i * 28})`}>
+            <path d="M0 0h10l5 5v13H0ZM10 0v5h5" />
+            <path d={`M26 5h${[58, 46, 71][i]}`} class="name" />
+            <path d={`M26 13h${[34, 29, 40][i]}`} class="type" />
+            <path d="M124 2v10m-5-5 5 5 5-5m-11 9h12" class="blue" stroke-width="1.7" />
+          </g>
+        ))}
+      </g>
+    </>
+  )}
+  {slug === 'foodhub-sniffer' && (
+    <>
+      <g class="trace">
+        <path d="m131 87 58 27 33-15M128 147l29-13v-6l32-14" />
+        <path class="signal" d="m131 87 58 27 33-15M128 147l29-13v-6l32-14" />
+      </g>
+      {[43, 106].map((y, i) => (
+        <g transform={`translate(${i ? 48 : 61} ${y}) skewY(17)`}>
+          <rect y="3" width="101" height="42" rx="8" class="edge" />
+          <rect width="101" height="42" rx="8" fill={paper} />
+          <rect x="9" y="9" width="24" height="24" rx="6" fill={glass} class="blue" />
+          <path class="blue" stroke-width="1.5" d={i
+            ? 'M14 18h11v6q0 4-5 4h-1q-5 0-5-4Zm11 1h2q4 3-2 5m-8-10v1m4-1v1'
+            : 'M14 25a7 7 0 0 1 14 0Zm7-7v-3m-8 13h16'} />
+          <path d="M43 17h43" class="name" />
+          <path d={i ? 'M43 25h32' : 'M43 25h23'} class="type" />
+        </g>
+      ))}
+      <g transform="translate(190 71) skewY(-15)">
+        <rect x="4" y="4" width="152" height="132" rx="10" class="edge" />
+        <rect width="152" height="132" rx="10" fill={paper} />
+        <path d="M0 25h152" />
+        <path class="name" d="M14 13h43" />
+        <path class="dots" d="M127 13h.1m6 0h.1m6 0h.1" />
+        {[11, 80].map((x, i) => (
+          <g transform={`translate(${x} 37)`}>
+            <path d="M0 0H60V79l-5 5-5-5-5 5-5-5-5 5-5-5-5 5-5-5-5 5-5-5-5 5-5-5Z" class="screen" />
+            <path d="M10 13h17" class="name" />
+            <path d={i ? 'M10 28h31m-31 8h18m-18 8h33' : 'M10 28h37m-37 8h28'} class="type" />
+            <path d="M9 56h42" stroke-dasharray="3 3" />
+            <path d="M11 67h12" class="meter blue" />
+          </g>
+        ))}
+        <g transform="translate(144 99)">
+          <g class="blue lift">
+            <circle r="25" cy="3" class="edge" />
+            <circle r="25" fill={glass} />
+            <path d="M-11 8q3-4 3-9a8 8 0 0 1 16 0q0 5 3 9Zm11-17v-3m-3 24q3 4 6 0m-16-15q0-5 4-8m22 8q0-5-4-8" stroke-width="1.8" />
+          </g>
+        </g>
+      </g>
+    </>
+  )}
+</svg>
+
+<style>
+  svg {
+    --face: color-mix(in srgb, var(--text) 9%, var(--surface));
+    --steel: color-mix(in srgb, var(--accent) 38%, var(--surface));
+    --ink: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+    stroke: color-mix(in srgb, var(--muted) 78%, var(--surface));
+    background: radial-gradient(ellipse, var(--glow), transparent 70%);
+  }
+
+  .lattice {
+    stroke: none;
+    mask-image: radial-gradient(ellipse, black 20%, transparent 70%);
+  }
+
+  .screen, .edge { fill: var(--bg-raised); }
+  .rim { stroke: var(--muted); }
+  .name { stroke: var(--text-2); stroke-width: 3; }
+  .type { stroke: var(--muted); stroke-width: 2.4; opacity: 0.62; }
+  .dots { stroke-width: 2.5; }
+  .meter { stroke-width: 4; }
+  .trace { stroke: var(--accent); }
+  .trace path:first-child { opacity: 0.5; }
+  .signal { stroke-dasharray: 6 26; stroke-width: 2; }
+  .blue { stroke: var(--accent); }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .lift { transition: transform 0.45s var(--ease); }
+    .signal { transition: stroke-dashoffset 0.8s var(--ease); }
+    svg:hover .lift, :global(.preview:focus-visible) .lift { transform: translateY(-4px); }
+    svg:hover .signal, :global(.preview:focus-visible) .signal { stroke-dashoffset: -64; }
+  }
+</style>

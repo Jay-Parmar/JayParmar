@@ -115,6 +115,16 @@ describe('home page', () => {
   });
 });
 
+describe('fonts', () => {
+  it('preloads the text font the stylesheet uses, so names render without a font swap', () => {
+    const home = read(join(dist, 'index.html'));
+    const preload = home.match(/<link rel="preload" href="([^"]+\.woff2)" as="font" type="font\/woff2" crossorigin/)?.[1];
+    expect(preload).toBeDefined();
+    const css = all.filter((path) => path.endsWith('.css')).map(read).join('\n');
+    expect(css).toContain(`url(${preload})`);
+  });
+});
+
 describe('section nav', () => {
   const html = read(join(dist, 'index.html'));
 
@@ -122,7 +132,9 @@ describe('section nav', () => {
     const nav = html.match(/<nav[^>]*aria-label="Sections"[^>]*>([\s\S]*?)<\/nav>/);
     expect(nav).not.toBeNull();
     const targets = [...nav![1].matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
-    expect(targets).toEqual(['architecture', 'results', 'projects', 'experience', 'skills', 'contact']);
+    expect(targets).toEqual(['results', 'architecture', 'projects', 'experience', 'skills', 'contact']);
+    const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
+    expect(sections).toEqual(['top', ...targets]);
   });
 });
 

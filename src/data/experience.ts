@@ -9,6 +9,7 @@ export interface Role {
   id: string;
   title: string;
   company: string;
+  shortCompany?: string;
   place: string;
   start: string;
   end: string;
@@ -21,6 +22,7 @@ export const roles: Role[] = [
     id: 'essi',
     title: 'Full Stack Developer',
     company: 'ESSI Integrated Technologies Pvt Ltd',
+    shortCompany: 'ESSI',
     place: 'New Delhi',
     start: 'Apr 2024',
     end: 'Present',

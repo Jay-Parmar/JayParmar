@@ -5,7 +5,7 @@ import { profile } from '../../src/data/profile';
 
 const html = readFileSync('dist/index.html', 'utf8');
 const hero = html.match(/<section[^>]*id="top"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
-const study = html.slice(html.indexOf('id="architecture"'), html.indexOf('id="results"'));
+const study = html.slice(html.indexOf('id="architecture"'), html.indexOf('id="projects"'));
 const figure = study.match(/<figure class="system"[^>]*>[\s\S]*?<\/figure>/)?.[0] ?? '';
 
 describe('hero', () => {
@@ -22,9 +22,16 @@ describe('hero', () => {
 
   it('links directly to the project list and current role from the introduction', () => {
     const current = roles.find((role) => role.end === 'Present')!;
-    expect(hero).toMatch(/<a[^>]*href="#projects"[^>]*>View projects<\/a>/);
+    expect(hero).toMatch(/<a[^>]*href="#projects"[^>]*>\s*View projects\s*<svg/);
     expect(hero).toContain(`href="#${current.id}"`);
     expect(hero).toContain(`href="mailto:${profile.email}"`);
+  });
+
+  it('gives both profile links an accessible name in the introduction', () => {
+    for (const [name, url] of [['GitHub', profile.github], ['LinkedIn', profile.linkedin]]) {
+      const link = hero.match(/<a\b[^>]*>/g)?.find((tag) => tag.includes(`href="${url}"`));
+      expect(link).toContain(`aria-label="${name}"`);
+    }
   });
 
   it('introduces the full stack practice and puts the platform in a separate case study', () => {

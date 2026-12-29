@@ -12,7 +12,9 @@ export const profile = {
 export const heroLabels = {
   projects: 'View projects',
   email: 'Email me',
-  current: 'Current role',
+  current: 'Currently at',
+  github: 'GitHub',
+  linkedin: 'LinkedIn',
   practice: 'My full stack practice',
   pauseWeave: 'Pause weave animation',
   resumeWeave: 'Resume weave animation',
@@ -25,3 +27,12 @@ export const practice = [
 ];
 
 export const themeLabel = 'Dark mode';
+
+export const contactLabels = {
+  title: 'Get in touch',
+  copy: 'Copy',
+  copyEmail: 'Copy email address',
+  copied: 'Copied',
+  selected: "Couldn't copy. The address is selected instead.",
+  top: 'Back to top',
+};

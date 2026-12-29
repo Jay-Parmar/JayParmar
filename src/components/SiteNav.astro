@@ -9,8 +9,8 @@ interface Props {
 
 const { home = false, current } = Astro.props;
 const sections = [
-  { id: 'architecture', name: 'Architecture' },
   { id: 'results', name: 'Impact' },
+  { id: 'architecture', name: 'Architecture' },
   { id: 'projects', name: 'Projects' },
   { id: 'experience', name: 'Experience' },
   { id: 'skills', name: 'Skills' },
@@ -141,8 +141,15 @@ const target = (id: string) => (home ? id : undefined);
     border: 1px solid var(--border-2);
     border-radius: 50%;
     color: var(--text-2);
-    background: var(--bg-raised);
+    background: var(--surface);
     cursor: pointer;
+  }
+
+  @media (min-width: 56rem) {
+    .theme-switch {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
   }
 
   .theme-switch:hover {

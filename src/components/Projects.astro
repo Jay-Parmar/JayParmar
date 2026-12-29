@@ -2,6 +2,7 @@
 import { projectSections, projects, type Project } from '../data/projects';
 import { splitFact } from '../lib/facts';
 import { link } from '../lib/url';
+import ProjectIllustration from './ProjectIllustration.astro';
 import ProjectMeta from './ProjectMeta.astro';
 
 const featured = projects.filter((project) => project.featured);
@@ -17,7 +18,7 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
     {
       featured.map((project) => (
         <article class="featured panel" id={`project-${project.slug}`}>
-          <div class:list={['overview', { 'with-workflow': project.page?.steps.length }]}>
+          <div class="overview">
             <div class="head">
               <ProjectMeta project={project} />
               <h3 style={morph(project)}>{project.name}</h3>
@@ -40,9 +41,14 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
                 )}
               </p>
             </div>
+            {project.page && (
+              <a class="preview" href={link(`projects/${project.slug}/`)} aria-label={project.name}>
+                <ProjectIllustration slug={project.slug} />
+              </a>
+            )}
             {project.page && project.page.steps.length > 0 && (
               <nav class="workflow" aria-labelledby={`workflow-${project.slug}`}>
-                <h4 id={`workflow-${project.slug}`}>{projectSections.what}</h4>
+                <h4 class="visually-hidden" id={`workflow-${project.slug}`}>{projectSections.what}</h4>
                 <ol role="list">
                   {project.page.steps.map((step) => (
                     <li>
@@ -74,6 +80,11 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
       {
         cards.map((project) => (
           <article class="card panel" id={`project-${project.slug}`}>
+            {project.page && (
+              <a class="preview" href={link(`projects/${project.slug}/`)} aria-label={project.name}>
+                <ProjectIllustration slug={project.slug} />
+              </a>
+            )}
             <ProjectMeta project={project} />
             <h3 style={morph(project)}>{project.name}</h3>
             <p class="tagline">{project.tagline}</p>
@@ -191,6 +202,24 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
     padding: var(--pad);
   }
 
+  .preview {
+    display: block;
+    outline-offset: -4px;
+    border-radius: var(--radius);
+  }
+
+  .featured .preview {
+    margin: calc(-0.5 * var(--pad)) 0 1rem;
+  }
+
+  .card .preview {
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) var(--pad);
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--bg-raised);
+  }
+
   h3 {
     width: fit-content;
     margin-top: 0.75rem;
@@ -235,7 +264,7 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
 
   .stats .num {
     flex: none;
-    min-width: 3em;
+    min-width: 3.4em;
     color: var(--text);
     font-size: var(--step-3);
     font-weight: 600;
@@ -270,51 +299,85 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
     margin-top: 1.75rem;
   }
 
+  @media (max-width: 23rem) {
+    .actions { display: grid; }
+  }
+
   .workflow {
-    padding: var(--pad);
+    padding: 0.4rem var(--pad);
     border-top: 1px solid var(--border);
   }
 
-  .workflow h4 {
-    margin-bottom: 0.55rem;
-    color: var(--muted);
-    font-size: var(--step--1);
-    font-weight: 500;
-  }
-
+  .workflow ol { counter-reset: step; }
+  .workflow li { counter-increment: step; }
   .workflow li + li { border-top: 1px solid var(--border); }
   .workflow a {
     display: grid;
-    gap: 0.15rem;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.25rem;
+    row-gap: 0.15rem;
     padding-block: 0.72rem;
     color: var(--text);
     font-weight: 500;
     text-decoration: none;
   }
 
-  .workflow a span {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    text-decoration-color: var(--border-2);
+  .workflow a::before {
+    content: counter(step, decimal-leading-zero);
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding-top: 0.2em;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: var(--step--2);
+    font-weight: 400;
   }
 
-  .workflow a:is(:hover, :focus-visible) span { text-decoration-color: var(--accent); }
-  .workflow small { color: var(--muted); font-size: var(--step--1); font-weight: 400; }
+  .workflow a::after {
+    content: '';
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.2rem;
+    border-top: 1.5px solid var(--muted);
+    border-right: 1.5px solid var(--muted);
+    transform: rotate(45deg);
+  }
+
+  .workflow span { grid-column: 2; }
+  .workflow small { grid-column: 2; color: var(--muted); font-size: var(--step--1); font-weight: 400; }
+  .workflow a:is(:hover, :focus-visible) span { color: var(--accent); }
+  .workflow a:is(:hover, :focus-visible)::after { border-color: var(--accent); }
 
   @media (min-width: 48rem) {
-    .with-workflow {
+    .overview {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: center;
     }
 
+    .featured .preview { margin: 0 var(--pad) 0 0; }
+
     .workflow {
-      margin-block: var(--pad);
-      padding-block: 0;
-      border-top: 0;
-      border-left: 1px solid var(--border);
+      grid-column: 1 / -1;
+      padding: 0;
     }
 
+    .workflow ol {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .workflow a {
+      height: 100%;
+      padding: 1.25rem var(--pad);
+      align-items: start;
+      grid-template-rows: min-content auto;
+    }
+    .workflow a::after { align-self: center; }
+    .workflow li + li { border-top: 0; border-left: 1px solid var(--border); }
     .stats { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .stats li { flex-wrap: wrap; }
     .stats li + li { border-top: 0; border-left: 1px solid var(--border); }
@@ -322,6 +385,15 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
       min-width: 0;
       font-size: var(--step-3);
     }
+  }
+
+  @media (min-width: 48rem) and (max-width: 69.99rem) {
+    .workflow a {
+      grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+      padding-inline: 1rem;
+    }
+
+    .stats li { flex-direction: column; gap: 0.5rem; }
   }
 
   .grid {
@@ -346,6 +418,7 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .workflow span { transition: color 0.2s; }
     .card { transition: border-color 0.25s; }
   }
 
@@ -411,13 +484,16 @@ const morph = (project: Project) => (project.page ? `view-transition-name: proje
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
     margin: 1.5rem calc(-1 * var(--pad)) calc(-1 * var(--pad));
-    padding: 1rem var(--pad);
+    padding: 0.25rem var(--pad);
     border-top: 1px solid var(--border);
     font-size: var(--step--1);
     font-weight: 500;
   }
 
   .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     text-decoration-color: var(--border-2);
   }
 
