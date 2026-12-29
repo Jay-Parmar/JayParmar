@@ -12,6 +12,7 @@ export const projectSections = {
 };
 
 export const contentsLabel = 'On this page';
+export const publicCodeLabel = 'Public code';
 
 export interface Project {
   slug: string;
@@ -67,37 +68,35 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: 'hold-my-files',
-    name: 'Hold My Files',
-    tagline: 'Turns an Android phone into a temporary, read-only file server for people on the same Wi-Fi or hotspot.',
+    slug: 'pin-and-frame',
+    name: 'Pin & Frame',
+    tagline: 'Explore a trip on a map and open any stop to see the photos and videos you took there.',
     year: '2026',
-    stack: ['Kotlin', 'Ktor', 'Coroutines', 'Jetpack Compose', 'JUnit', 'Espresso'],
-    facts: ['146 tests', 'No cloud, no internet', 'Guests need only a browser'],
-    code: 'https://github.com/Jay-Parmar/HoldMyFiles',
+    stack: ['React', 'TypeScript', 'MapLibre', 'Django REST Framework', 'PostgreSQL'],
+    facts: ['3 import sources', 'Duplicate files appear once', 'Search by place, trip or caption'],
+    code: 'https://github.com/Jay-Parmar/Pin-and-Frame',
     page: {
       steps: [
         {
-          id: 'share',
-          name: 'Choose folders',
-          text: "The owner picks folders with Android's folder picker, starts sharing and gives guests a local address and a PIN.",
+          id: 'import',
+          name: 'Bring the photos together',
+          text: 'Import files from a phone, Google Takeout or an Instagram export. If the same file turns up under different names, you only review it once.',
         },
         {
-          id: 'browse',
-          name: 'Browse and download',
-          text: 'Guests enter the PIN in a browser. They can download files from the selected folders with read-only access.',
+          id: 'review',
+          name: 'Match photos to stops',
+          text: 'The journal checks dates and GPS coordinates against the trip. If two stops fit, it leaves the choice to you. Review the suggestions and approve a batch together.',
         },
         {
-          id: 'stop',
-          name: 'Stop sharing',
-          text: 'Stopping the server closes the listener and ends every guest session at once.',
+          id: 'explore',
+          name: 'Retrace the trip',
+          text: 'Follow the stops in order on the map or jump to a place with a caption search. Open its gallery to edit captions, save favorites and play clips.',
         },
       ],
       how: [
-        "An embedded Ktor server runs in a foreground service, so sharing keeps going when the app's screen is closed.",
-        'A PIN buys a short-lived random session cookie, and PIN attempts are rate limited by address.',
-        'Guests only ever see random, short-lived handles bound to one server run, never file paths.',
-        'Files stream through the Storage Access Framework, from the folders the owner picked and nothing else.',
-        '146 unit and instrumentation tests, and a security test plan with automated attack cases.',
+        'I used a unique file hash in PostgreSQL so repeated imports can reuse an existing photo even if the filename changes.',
+        'Django checks the version of every photo and the destination stop in one transaction. If another tab changed either, the whole batch stays untouched.',
+        'I split routes at the international date line so a short hop across the Pacific never draws a line across the rest of the world.',
       ],
     },
   },

@@ -67,43 +67,37 @@ const glass = `url(#glass-${slug})`;
       </g>
     </>
   )}
-  {slug === 'hold-my-files' && (
+  {slug === 'pin-and-frame' && (
     <>
+      <path d="M54 74l78-30 77 28 79-30v126l-79 30-77-28-78 30Z" class="edge" />
+      <path d="M54 70l78-30 77 28 79-30v125l-79 30-77-28-78 30Z" fill={paper} />
+      <path d="M132 40l77 28v125l-77-28Z" class="screen" />
+      <g opacity="0.55">
+        <path d="m54 111 43-17 35 14 29-12 48 18 79-30M54 163l49-19 29 11 36-14 41 16 79-30" />
+        <path d="m74 62 23 32-17 28 23 22-9 36M162 51l-13 25 12 20-19 26 26 19-12 33M250 52l-21 36 13 14-9 22 12 19" />
+        <path d="m54 133 26-11 28 11 24-10 10-1m67 9 24-7 42 16M183 136l26 9 11-4" />
+      </g>
       <g class="trace">
-        <path d="m130 164 52 23 76-35" />
-        <path class="signal" d="m130 164 52 23 76-35" />
-      </g>
-      <g transform="translate(69 24) skewY(17)">
-        <rect x="-5" y="3" width="89" height="149" rx="14" class="edge" />
-        <rect width="89" height="149" rx="14" fill={paper} />
-        <rect x="5" y="5" width="79" height="139" rx="11" class="screen" />
-        <path d="M37 12h15M35 137h19" class="type" />
-        <g class="blue" transform="translate(45 42)" stroke-width="2.5">
-          <path d="M-16-8q16-14 32 0M-10-2q10-9 20 0M-4 4q4-4 8 0M0 10h.1" />
-        </g>
-        <g transform="translate(15 70)">
-          <path d="M0 42V3q0-3 3-3h16l6 6h30q4 0 4 4v18l-5 14Z" fill={glass} class="blue" />
-          <g class="lift">
-            <path d="M7 39V10h44v29Z" fill={paper} />
-            <path d="M12 40V15h44v25Z" class="rim" fill={paper} />
-          </g>
-          <path d="M2 45q-2 0-2-2l5-20q1-3 4-3h51q3 0 2 3l-5 20q-1 2-3 2Z" fill={glass} class="blue" />
-        </g>
-      </g>
-      <g transform="translate(195 79) skewY(-16)">
-        <rect x="4" y="4" width="159" height="118" rx="9" class="edge" />
-        <rect width="159" height="118" rx="9" fill={paper} />
-        <path d="M0 21h159" />
-        <path class="dots" d="M11 11h.1m6 0h.1m6 0h.1" />
-        <rect x="41" y="7" width="105" height="8" rx="4" class="screen" />
-        {[0, 1, 2].map((i) => (
-          <g transform={`translate(14 ${32 + i * 28})`}>
-            <path d="M0 0h10l5 5v13H0ZM10 0v5h5" />
-            <path d={`M26 5h${[58, 46, 71][i]}`} class="name" />
-            <path d={`M26 13h${[34, 29, 40][i]}`} class="type" />
-            <path d="M124 2v10m-5-5 5 5 5-5m-11 9h12" class="blue" stroke-width="1.7" />
-          </g>
+        <path d="m78 151 37-15 7-24 37 15 20-8 30 11 45-17" stroke-width="2" />
+        <path class="signal" d="m78 151 37-15 7-24 37 15 20-8 30 11 45-17" />
+        {[[78, 151], [122, 112], [179, 119], [254, 113]].map(([cx, cy]) => (
+          <circle cx={cx} cy={cy} r="4" class="screen" stroke-width="2" />
         ))}
+        <ellipse cx="179" cy="119" rx="18" ry="7" opacity="0.6" />
+        <g class="lift">
+          <path d="M179 111c-6-8-28-32-28-51a28 28 0 1 1 56 0c0 19-22 43-28 51Z" fill={glass} stroke-width="2" />
+          <circle cx="179" cy="60" r="10" class="screen" stroke-width="2" />
+        </g>
+      </g>
+      <g transform="translate(247 86) skewY(-16)">
+        <rect x="-7" y="-10" width="103" height="105" rx="6" class="edge" />
+        <rect y="3" width="108" height="105" rx="6" class="edge" />
+        <rect width="108" height="105" rx="6" fill={paper} class="rim" />
+        <rect x="8" y="8" width="92" height="74" rx="3" class="screen" />
+        <circle cx="34" cy="31" r="10" fill={glass} class="blue" />
+        <path d="m8 69 25-20 12 9 27-30 28 34v20H8Z" fill={glass} class="blue" />
+        <path d="m31 73 14-15m14-15 10 2 6-6 9 4" class="blue" />
+        <path d="M13 93h42" class="type" />
       </g>
     </>
   )}
@@ -177,7 +171,7 @@ const glass = `url(#glass-${slug})`;
   .dots { stroke-width: 2.5; }
   .meter { stroke-width: 4; }
   .trace { stroke: var(--accent); }
-  .trace path:first-child { opacity: 0.5; }
+  .trace > path:first-child { opacity: 0.5; }
   .signal { stroke-dasharray: 6 26; stroke-width: 2; }
   .blue { stroke: var(--accent); }
 

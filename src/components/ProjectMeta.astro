@@ -1,5 +1,5 @@
 ---
-import type { Project } from '../data/projects';
+import { publicCodeLabel, type Project } from '../data/projects';
 
 interface Props {
   project: Project;
@@ -10,7 +10,7 @@ const { project } = Astro.props;
 
 <p class="meta">
   <span>{[project.year, project.where].filter(Boolean).join(', ')}</span>
-  {project.code && <span class="open">Open source</span>}
+  {project.code && <span class="open">{publicCodeLabel}</span>}
 </p>
 
 <style>
