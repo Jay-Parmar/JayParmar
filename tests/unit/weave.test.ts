@@ -1,5 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { createWeave, weavePaths } from '../../src/lib/weave';
+import { createWeave, weaveMotion, weavePaths } from '../../src/lib/weave';
+
+it.each([30, 60, 120])('keeps the weave moving forward through scroll reversals at %i Hz', (hz) => {
+  const advance = weaveMotion();
+  const dt = 1000 / hz;
+  const step = 2 * Math.PI / (7 * hz);
+  let angle = 0;
+  for (let i = 0; i < 7 * hz; i++) angle = advance(dt, 0);
+  expect(angle).toBeCloseTo(2 * Math.PI);
+  for (const scroll of [1, 0, 1, 0]) {
+    for (let i = 0; i < 2 * hz; i++) {
+      const next = advance(dt, scroll);
+      if (i === 0) {
+        if (scroll === 1) expect(next - angle).toBeGreaterThan(step);
+        else expect(next - angle).toBeLessThan(step);
+      }
+      expect(next - angle).toBeGreaterThan(step * 0.4);
+      expect(next - angle).toBeLessThan(step * 1.6);
+      angle = next;
+    }
+  }
+  expect(advance(0, 1)).toBe(angle);
+  expect(advance(1000, 1) - angle).toBeLessThan(0.06);
+});
 
 describe.each([false, true])('woven layers (compact: %s)', (compact) => {
   it('moves shared intersections without rebuilding the grid', () => {

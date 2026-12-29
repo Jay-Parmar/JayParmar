@@ -1,3 +1,15 @@
+/** Ease the scroll offset slowly enough that the wave always moves forward. */
+export function weaveMotion() {
+  let phase = 0;
+  let offset = 0;
+  return (elapsed: number, scroll: number) => {
+    const dt = Math.min(elapsed, 40);
+    phase += dt * 2 * Math.PI / 7000;
+    offset += (scroll * 0.4 - offset) * (1 - Math.exp(-dt / 850));
+    return phase + offset;
+  };
+}
+
 export interface Point {
   x: number;
   y: number;

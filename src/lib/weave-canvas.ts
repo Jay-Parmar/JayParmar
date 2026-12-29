@@ -1,4 +1,4 @@
-import { createWeave, type Point } from './weave';
+import { createWeave, weaveMotion, type Point } from './weave';
 
 function trace(path: Path2D, points: Point[]) {
   path.moveTo(points[0].x, points[0].y);
@@ -19,7 +19,7 @@ export interface NetLayout {
 export interface NetUpdate {
   layout?: NetLayout;
   playing?: boolean;
-  turn?: number;
+  scroll?: number;
   selected?: number;
 }
 
@@ -88,18 +88,17 @@ export function animateNet(canvas: HTMLCanvasElement | OffscreenCanvas, ready: (
   if (!ctx) throw new Error('Canvas unavailable');
   let draw: ReturnType<typeof painter> | undefined;
   let selected = -1;
-  let phase = 0;
-  let turn = 0;
-  let target = 0;
+  const advance = weaveMotion();
+  let angle = 0;
+  let scroll = 0;
   let previous = 0;
   let frame = 0;
 
   function tick(now: number) {
-    const elapsed = previous ? Math.min(now - previous, 100) : 0;
+    const elapsed = previous ? now - previous : 0;
     previous = now;
-    phase = (phase + elapsed * 2 * Math.PI / 7000) % (2 * Math.PI);
-    turn += (target - turn) * (1 - Math.exp(-elapsed / 100));
-    draw?.(phase + turn, selected, 1 - Math.exp(-elapsed / 80));
+    angle = advance(elapsed, scroll);
+    draw?.(angle, selected, 1 - Math.exp(-elapsed / 80));
     frame = requestAnimationFrame(tick);
   }
 
@@ -107,9 +106,9 @@ export function animateNet(canvas: HTMLCanvasElement | OffscreenCanvas, ready: (
     const first = !draw;
     if (update.layout) draw = painter(ctx, update.layout);
     if (update.selected !== undefined) selected = update.selected;
-    if (update.turn !== undefined) target = update.turn;
+    if (update.scroll !== undefined) scroll = update.scroll;
     if (!draw) return;
-    if (update.layout || (!frame && update.selected !== undefined)) draw(phase + turn, selected);
+    if (update.layout || (!frame && update.selected !== undefined)) draw(angle, selected);
     if (first) ready();
     if (update.playing === false) {
       cancelAnimationFrame(frame);
