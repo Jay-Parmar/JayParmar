@@ -49,14 +49,14 @@ describe('projects', () => {
   it('pull out the number that leads each fact', () => {
     expect(nums(card('hirejutsu'))).toEqual(['629', '15', '2,000+']);
     expect(nums(card('pin-and-frame'))).toEqual(['3']);
-    expect(nums(card('foodhub-sniffer'))).toEqual(['36']);
+    expect(nums(card('pocketdisco'))).toEqual(['25', '50']);
     expect(nums(card('ens-meeting-bridge'))).toEqual([]);
   });
 
   it('pull out the number that leads each fact on their own pages', () => {
     expect(nums(page('hirejutsu'))).toEqual(['629', '15', '2,000+']);
     expect(nums(page('pin-and-frame'))).toEqual(['3']);
-    expect(nums(page('foodhub-sniffer'))).toEqual(['36']);
+    expect(nums(page('pocketdisco'))).toEqual(['25', '50']);
   });
 
   it('offer the code before the stats on their pages', () => {

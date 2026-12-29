@@ -142,7 +142,7 @@ describe('project pages', () => {
   const withPages = projects.filter((project) => project.page);
 
   it('exist for every project with public code', () => {
-    expect(withPages.map((project) => project.slug)).toEqual(['hirejutsu', 'pin-and-frame', 'foodhub-sniffer']);
+    expect(withPages.map((project) => project.slug)).toEqual(['hirejutsu', 'pin-and-frame', 'pocketdisco']);
     for (const project of withPages) {
       expect(existsSync(join(dist, 'projects', project.slug, 'index.html'))).toBe(true);
     }

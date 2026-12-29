@@ -101,45 +101,47 @@ const glass = `url(#glass-${slug})`;
       </g>
     </>
   )}
-  {slug === 'foodhub-sniffer' && (
+  {slug === 'pocketdisco' && (
     <>
       <g class="trace">
-        <path d="m131 87 58 27 33-15M128 147l29-13v-6l32-14" />
-        <path class="signal" d="m131 87 58 27 33-15M128 147l29-13v-6l32-14" />
+        <path d="m151 128 48 23 56-25M148 83l64 30 44-20" />
+        <path class="signal" d="m151 128 48 23 56-25M148 83l64 30 44-20" />
       </g>
-      {[43, 106].map((y, i) => (
-        <g transform={`translate(${i ? 48 : 61} ${y}) skewY(17)`}>
-          <rect y="3" width="101" height="42" rx="8" class="edge" />
-          <rect width="101" height="42" rx="8" fill={paper} />
-          <rect x="9" y="9" width="24" height="24" rx="6" fill={glass} class="blue" />
-          <path class="blue" stroke-width="1.5" d={i
-            ? 'M14 18h11v6q0 4-5 4h-1q-5 0-5-4Zm11 1h2q4 3-2 5m-8-10v1m4-1v1'
-            : 'M14 25a7 7 0 0 1 14 0Zm7-7v-3m-8 13h16'} />
-          <path d="M43 17h43" class="name" />
-          <path d={i ? 'M43 25h32' : 'M43 25h23'} class="type" />
-        </g>
-      ))}
-      <g transform="translate(190 71) skewY(-15)">
-        <rect x="4" y="4" width="152" height="132" rx="10" class="edge" />
-        <rect width="152" height="132" rx="10" fill={paper} />
-        <path d="M0 25h152" />
-        <path class="name" d="M14 13h43" />
-        <path class="dots" d="M127 13h.1m6 0h.1m6 0h.1" />
-        {[11, 80].map((x, i) => (
-          <g transform={`translate(${x} 37)`}>
-            <path d="M0 0H60V79l-5 5-5-5-5 5-5-5-5 5-5-5-5 5-5-5-5 5-5-5-5 5-5-5Z" class="screen" />
-            <path d="M10 13h17" class="name" />
-            <path d={i ? 'M10 28h31m-31 8h18m-18 8h33' : 'M10 28h37m-37 8h28'} class="type" />
-            <path d="M9 56h42" stroke-dasharray="3 3" />
-            <path d="M11 67h12" class="meter blue" />
+      <g transform="translate(77 17) skewY(15)">
+        <rect x="-5" y="3" width="104" height="160" rx="15" class="edge" />
+        <rect width="104" height="160" rx="15" fill={paper} class="rim" />
+        <rect x="5" y="5" width="94" height="150" rx="11" class="screen" />
+        <path d="M43 12h18M41 148h22" class="type" />
+        {[0, 1, 2].map((i) => (
+          <g transform={`translate(${25 + i * 27} 36)`}>
+            <circle r="11" fill={paper} />
+            <circle cy="-2" r="3" />
+            <path d="M-6 6q6-9 12 0" />
+            <circle cx="8" cy="7" r="2.5" class="blue" fill="var(--accent)" />
           </g>
         ))}
-        <g transform="translate(144 99)">
-          <g class="blue lift">
-            <circle r="25" cy="3" class="edge" />
-            <circle r="25" fill={glass} />
-            <path d="M-11 8q3-4 3-9a8 8 0 0 1 16 0q0 5 3 9Zm11-17v-3m-3 24q3 4 6 0m-16-15q0-5 4-8m22 8q0-5-4-8" stroke-width="1.8" />
-          </g>
+        <path d="M16 61h56q4 0 4 4v15q0 4-4 4H23l-7 6Z" fill={paper} />
+        <path d="M24 69h39m-39 7h24" class="type" />
+        <rect x="14" y="127" width="76" height="11" rx="5.5" />
+        <path d="m79 133 3-3 3 3m-3-3v5" class="blue" />
+        <g class="blue lift">
+          <path d="M41 91h85v38l-10-8H41q-5 0-5-5V96q0-5 5-5Z" fill={glass} />
+          <path d="M47 102h48m-48 8h34" stroke-width="2.5" />
+          <path d="m101 110 3 3 7-8m-4 5 3 3 7-8" stroke-width="1.6" />
+        </g>
+      </g>
+      <g transform="translate(276 89) skewY(-14)">
+        <circle cx="4" cy="4" r="62" class="edge" />
+        <circle r="62" fill={paper} class="rim" />
+        {[55, 51, 47, 40, 36, 32].map((r) => <circle r={r} opacity="0.45" />)}
+        <path d="m-51-28 26 15M-47-35l24 18m49 30 25 15M23 17l24 18" />
+        <circle r="24" fill={glass} class="blue" />
+        <path d="M-5-10 11 0-5 10Z" fill="var(--accent)" class="blue" />
+        <g transform="translate(-64 68)" class="blue">
+          <rect x="-11" y="-22" width="150" height="44" rx="10" class="screen" />
+          {[4, 9, 6, 14, 10, 4, 10, 6, 4, 8, 14, 8, 12, 5, 10, 15, 9, 6, 12, 8, 4, 6].map((h, i) => (
+            <path d={`M${i * 6} -${h}v${h * 2}`} stroke-width="2.5" opacity={i < 13 ? 1 : 0.4} />
+          ))}
         </g>
       </g>
     </>
