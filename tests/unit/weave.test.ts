@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { weavePaths } from '../../src/lib/weave';
+import { createWeave, weavePaths } from '../../src/lib/weave';
 
 describe.each([false, true])('woven layers (compact: %s)', (compact) => {
+  it('moves shared intersections without rebuilding the grid', () => {
+    const weave = createWeave(compact);
+    const crossing = weave.rows[4][8];
+    const start = crossing.y;
+    weave.bend(Math.PI / 2);
+    expect(crossing.y).not.toBe(start);
+    expect(weave.rows[4][8]).toBe(crossing);
+    expect(weave.columns[8][4]).toBe(crossing);
+    expect(weave.knots).toContain(crossing);
+    expect(weave.edge).toContain(weave.rows[0][4]);
+    weave.bend(2 * Math.PI);
+    expect(crossing.y).toBeCloseTo(start);
+  });
+
   it('moves in a continuous loop', () => {
     const rest = weavePaths(0, compact);
     expect(weavePaths(Math.PI / 2, compact).mesh).not.toBe(rest.mesh);
