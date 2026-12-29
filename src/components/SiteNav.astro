@@ -121,6 +121,12 @@ const target = (id: string) => (home ? id : undefined);
     backdrop-filter: none;
   }
 
+  /* Avoid blurring a fresh canvas frame on every scroll. */
+  :global(body:has(.portrait[data-running])) .nav.is-scrolled {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+
   .inner {
     display: flex;
     align-items: center;

@@ -6,6 +6,7 @@ const rest = weavePaths(0);
 ---
 
 <div class="portrait" role="group" aria-label={heroLabels.practice}>
+  <canvas aria-hidden="true" hidden></canvas>
   <svg viewBox="0 0 550 328" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="fabric" x1="0" y1="0" x2="0.9" y2="0.6">
@@ -51,64 +52,93 @@ const rest = weavePaths(0);
 </div>
 
 <script>
-  import { weavePaths } from '../lib/weave';
+  import { animateNet, type NetUpdate } from '../lib/weave-canvas';
 
   const portrait = document.querySelector<HTMLElement>('.portrait')!;
   const hero = portrait.closest<HTMLElement>('.hero')!;
-  const skin = portrait.querySelector('.skin')!;
-  const mesh = portrait.querySelector('.mesh')!;
-  const edge = portrait.querySelector('.selvedge')!;
-  const knots = portrait.querySelector('.knots')!;
+  const svg = portrait.querySelector('svg')!;
   const button = portrait.querySelector<HTMLButtonElement>('[data-weave-control]')!;
   const pauseLabel = button.title;
   const motion = matchMedia('screen and (prefers-reduced-motion: no-preference)');
-  const compact = matchMedia('(max-width: 32rem)');
+  const compact = matchMedia('(max-width: 22rem)');
+  let canvas = portrait.querySelector('canvas')!;
+  let send: ((update: NetUpdate) => void) | undefined;
   let visible = false;
   let paused = false;
-  let frame = 0;
-  let previous = 0;
-  let phase = 0;
-  let turn = 0;
-  let targetTurn = 0;
+  let painted = false;
+  let top = 0;
+  let range = 1;
 
-  function draw(angle: number) {
-    const paths = weavePaths(angle, compact.matches);
-    skin.setAttribute('d', paths.skin);
-    mesh.setAttribute('d', paths.mesh);
-    edge.setAttribute('d', paths.selvedge);
-    knots.setAttribute('d', paths.knots);
+  function ready() {
+    painted = true;
+    canvas.hidden = button.hidden = !motion.matches;
+  }
+
+  function start() {
+    if (typeof Worker === 'undefined' || !canvas.transferControlToOffscreen) {
+      return animateNet(canvas, ready);
+    }
+
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL('../lib/weave-worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return animateNet(canvas, ready);
+    }
+    worker.onmessage = ready;
+    worker.onerror = () => {
+      worker.terminate();
+      const replacement = canvas.cloneNode(false) as HTMLCanvasElement;
+      canvas.replaceWith(replacement);
+      canvas = replacement;
+      send = animateNet(canvas, ready);
+      refresh();
+      sync();
+    };
+    const surface = canvas.transferControlToOffscreen();
+    worker.postMessage(surface, [surface]);
+    return (update: NetUpdate) => worker.postMessage(update);
+  }
+
+  function stops(id: string): [number, string][] {
+    return [...svg.querySelectorAll<SVGStopElement>('#' + id + ' stop')].map((stop) =>
+      [stop.offset.baseVal, getComputedStyle(stop).stopColor]);
+  }
+
+  function refresh() {
+    if (!send) return;
+    top = hero.offsetTop;
+    range = hero.offsetHeight * 0.65;
+    const { width, height } = svg.getBoundingClientRect();
+    const artWidth = width * 362 / 550;
+    const ratio = Math.min(devicePixelRatio, 2);
+    canvas.style.width = artWidth + 'px';
+    send({ layout: {
+      width: Math.round(artWidth * ratio),
+      height: Math.round(height * ratio),
+      compact: compact.matches,
+      colors: [0, 1, 2].map((i) => getComputedStyle(svg.querySelector('.level-' + i)!).color),
+      fabric: stops('fabric'),
+      threads: stops('threads'),
+    } });
   }
 
   function readScroll() {
     if (!portrait.hasAttribute('data-running')) return;
-    const rect = hero.getBoundingClientRect();
-    const exit = Math.max(0, Math.min(1, -rect.top / (rect.height * 0.65)));
-    targetTurn = exit * Math.PI / 2;
-  }
-
-  function tick(now: number) {
-    const elapsed = previous ? Math.min(now - previous, 100) : 0;
-    previous = now;
-    phase = (phase + elapsed * 2 * Math.PI / 7000) % (2 * Math.PI);
-    turn += (targetTurn - turn) * (1 - Math.exp(-elapsed / 100));
-    draw(phase + turn);
-    frame = requestAnimationFrame(tick);
+    const scroll = Math.max(0, Math.min(1, (scrollY - top) / range));
+    send?.({ scroll });
   }
 
   function sync() {
-    cancelAnimationFrame(frame);
-    previous = 0;
-    const running = motion.matches && visible && !paused && !document.hidden;
-    portrait.toggleAttribute('data-running', running);
-    button.hidden = !motion.matches;
-    if (!motion.matches) {
-      phase = 0;
-      turn = 0;
-      draw(0);
-    } else if (running) {
-      readScroll();
-      frame = requestAnimationFrame(tick);
+    const playing = motion.matches && visible && !paused && !document.hidden;
+    if (playing && !send) {
+      send = start();
+      refresh();
     }
+    portrait.toggleAttribute('data-running', playing);
+    canvas.hidden = button.hidden = !motion.matches || !painted;
+    readScroll();
+    send?.({ playing });
   }
 
   button.addEventListener('click', () => {
@@ -118,14 +148,27 @@ const rest = weavePaths(0);
     button.setAttribute('aria-label', button.title);
     sync();
   });
+  const links = [...portrait.querySelectorAll('a')];
+  function highlight() {
+    send?.({ selected: links.findIndex((a) => a.matches(':hover, :focus-visible')) });
+  }
+  for (const link of links) {
+    link.addEventListener('pointerenter', highlight);
+    link.addEventListener('pointerleave', highlight);
+    link.addEventListener('focus', highlight);
+    link.addEventListener('blur', highlight);
+  }
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
   }).observe(portrait);
   motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
+  new ResizeObserver(refresh).observe(svg);
+  new MutationObserver(refresh).observe(document.getElementById('light-palette')!, {
+    attributes: true, attributeFilter: ['media'],
+  });
   addEventListener('scroll', readScroll, { passive: true });
-  addEventListener('resize', readScroll);
 </script>
 
 <style>
@@ -148,7 +191,8 @@ const rest = weavePaths(0);
     pointer-events: none;
   }
 
-  .portrait > svg { width: 100%; height: auto; overflow: visible; }
+  .portrait > svg { position: relative; width: 100%; height: auto; overflow: visible; }
+  canvas { position: absolute; top: 0; left: 0; height: 100%; pointer-events: none; }
   .skin { fill: var(--fabric, var(--bg-raised)); stroke: currentColor; stroke-width: 0.95; }
   .mesh { fill: none; stroke: var(--thread, currentColor); stroke-width: 0.65; opacity: 0.8; }
   .selvedge { fill: none; stroke: var(--thread, currentColor); stroke-width: 1.6; }
@@ -182,10 +226,9 @@ const rest = weavePaths(0);
   .portrait:has(a:nth-of-type(1):is(:hover, :focus-visible)) .sheet:not(.level-0),
   .portrait:has(a:nth-of-type(2):is(:hover, :focus-visible)) .sheet:not(.level-1),
   .portrait:has(a:nth-of-type(3):is(:hover, :focus-visible)) .sheet:not(.level-2) { opacity: 0.35; }
-  .portrait:has(a:is(:hover, :focus-visible)) .sheet { color: var(--accent); }
+  .portrait:has(a:is(:hover, :focus-visible)) canvas[hidden] + svg .sheet { color: var(--accent); }
   @media screen and (prefers-reduced-motion: no-preference) {
-    .portrait[data-running] > svg { will-change: transform; }
-    .sheet { transition: opacity 0.32s var(--ease), color 0.32s; }
+    canvas:not([hidden]) + svg .sheet { visibility: hidden; }
   }
   a span {
     margin-top: 0.25rem;

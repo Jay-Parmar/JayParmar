@@ -43,6 +43,9 @@ describe('hero', () => {
 
   it('ships a still weave and reveals its pause control when motion is available', () => {
     expect(hero).toMatch(/<path class="mesh"[^>]* d="M[^"]+"/);
+    const canvas = hero.match(/<canvas\b[^>]*>/)?.[0] ?? '';
+    expect(canvas).toContain('aria-hidden="true"');
+    expect(canvas).toMatch(/\shidden(?=[\s>=])/);
     const control = hero.match(/<button\b[^>]*data-weave-control[^>]*>/)?.[0] ?? '';
     expect(control).toContain('aria-label="Pause weave animation"');
     expect(control).toMatch(/\shidden(?=[\s>=])/);
